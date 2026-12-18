@@ -1,0 +1,57 @@
+spring:
+  application:
+    name: disbursement-ledger-api
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/disbursement}
+    username: ${DB_USERNAME:disbursement}
+    # Dev-only default so `docker compose up` works out of the box.
+    # Always override DB_PASSWORD (and JWT_SECRET) outside local development.
+    password: ${DB_PASSWORD:disbursement}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+    # db/seed contains synthetic demo data only. In a real deployment set
+    # FLYWAY_LOCATIONS=classpath:db/migration to skip the seed entirely.
+    locations: ${FLYWAY_LOCATIONS:classpath:db/migration,classpath:db/seed}
+
+server:
+  port: ${PORT:8080}
+  error:
+    include-message: never
+
+app:
+  jwt:
+    # Dev-only default (>= 32 chars for HS256). Override JWT_SECRET in any
+    # shared/production environment; never commit a real secret.
+    secret: ${JWT_SECRET:dev-only-secret-change-me-0123456789abcdef}
+    expiration: ${JWT_EXPIRATION:PT1H}
+  # Business-day SLA per workflow stage, in calendar days for the demo.
+  workflow:
+    verification-sla-days: ${VERIFICATION_SLA_DAYS:5}
+    approval-sla-days: ${APPROVAL_SLA_DAYS:3}
+    settlement-sla-days: ${SETTLEMENT_SLA_DAYS:2}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+logging:
+  pattern:
+    console: "%d{yyyy-MM-dd'T'HH:mm:ss.SSSXXX} %-5level [%X{correlationId:-}] %logger{36} - %msg%n"
