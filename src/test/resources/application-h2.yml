@@ -1,0 +1,18 @@
+# Test-only profile: lets the MockMvc suite run on machines without Docker.
+# The Testcontainers ITs (*IT) verify the real PostgreSQL + Flyway path,
+# including triggers H2 cannot reproduce (see ADR-0001).
+spring:
+  datasource:
+    url: jdbc:h2:mem:disbursement;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1
+    username: sa
+    password: ""
+    driver-class-name: org.h2.Driver
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+  flyway:
+    enabled: false
+app:
+  jwt:
+    secret: test-only-secret-0123456789abcdef0123456789
+    expiration: PT1H
